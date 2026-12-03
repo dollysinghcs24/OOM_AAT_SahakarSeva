@@ -1,0 +1,69 @@
+// SahakarSeva - State diagram of a Booking object
+digraph BookingStates {
+  graph [rankdir=TB, compound=true, nodesep=0.45, ranksep=0.5, fontname="Liberation Sans", fontsize=12, pad=0.3, newrank=true];
+  node  [shape=box, style="rounded,filled", fillcolor="#F3F6FB", color="#1E2A4A", fontname="Liberation Sans", fontsize=11, margin="0.18,0.08"];
+  edge  [fontname="Liberation Sans", fontsize=11.5, color="#333333", arrowsize=0.8];
+
+  start [shape=circle, style=filled, fillcolor=black, label="", width=0.22];
+  end   [shape=doublecircle, style=filled, fillcolor=black, label="", width=0.16];
+
+  Requested [label="Requested\n—\nentry / save slot, address"];
+  Matching  [label="Matching\n—\ndo / offer job to nearest\nverified worker"];
+  Escalated [label="Escalated\n—\nentry / alert cooperative\nadmin", fillcolor="#FFF7EC", color="#8A4B08"];
+  Assigned  [label="Assigned\n—\nentry / share worker,\nETA and OTP"];
+  Cancelled [label="Cancelled\n—\nentry / refund or\ncharge fee", fillcolor="#FBEDED", color="#9B2C2C"];
+  Disputed  [label="Disputed\n—\ndo / admin review", fillcolor="#FBEDED", color="#9B2C2C"];
+  Closed    [label="Closed\n—\nentry / release wage,\ncredit welfare share", fillcolor="#EEF6EF", color="#2E6B3A"];
+
+  subgraph cluster_service {
+    label="InService"; labeljust=l; style="rounded"; color="#1E2A4A"; fontname="Liberation Sans Bold"; fontsize=12; bgcolor="#FAFBFE";
+    s_in [shape=circle, style=filled, fillcolor=black, label="", width=0.15];
+    EnRoute  [label="EnRoute"];
+    Arrived  [label="Arrived"];
+    Working  [label="Working"];
+    s_in -> EnRoute;
+    EnRoute -> Arrived [label="reachedAddress"];
+    Arrived -> Working [label="otpEntered\n[otp matches]"];
+    Working -> Working [label="addMaterial\n/ update bill"];
+  }
+
+  subgraph cluster_settle {
+    label="Settlement (concurrent regions)"; labeljust=l; style="rounded"; color="#1E2A4A"; fontname="Liberation Sans Bold"; fontsize=12; bgcolor="#FAFBFE";
+    subgraph cluster_fb {
+      label="feedback"; style="dashed"; color="#888888"; fontsize=10; fontname="Liberation Sans";
+      f_in [shape=circle, style=filled, fillcolor=black, label="", width=0.15];
+      AwaitingRating [label="AwaitingRating"]; Rated [label="Rated"];
+      f_in -> AwaitingRating; AwaitingRating -> Rated [label="reviewSubmitted\n| after 48 h"];
+    }
+    subgraph cluster_pay {
+      label="payment"; style="dashed"; color="#888888"; fontsize=10; fontname="Liberation Sans";
+      p_in [shape=circle, style=filled, fillcolor=black, label="", width=0.15];
+      Unpaid [label="Unpaid"]; Paid [label="Paid"];
+      p_in -> Unpaid; Unpaid -> Paid [label="paymentSuccess"];
+      Unpaid -> Unpaid [label="paymentFailed\n/ retry"];
+    }
+  }
+
+  start -> Requested [label="requestService"];
+  Requested -> Matching [label="submit\n[slot available]"];
+  Matching -> Assigned [label="workerAccepts"];
+  Matching -> Escalated [label="after 5 min\n[no acceptance]"];
+  Escalated -> Assigned [label="assignManually"];
+  Assigned -> EnRoute [lhead=cluster_service, label="workerStarts"];
+  Working -> p_in [ltail=cluster_service, lhead=cluster_settle, label="jobCompleted\n/ generate invoice"];
+  Paid -> Closed [ltail=cluster_settle, label="[both regions\ncomplete]"];
+  Closed -> end;
+
+  Requested -> Cancelled [label="cancel"];
+  Assigned -> Cancelled [label="cancel\n/ fee if < 1 h to slot"];
+  Unpaid -> Disputed [label="raiseDispute"];
+  Disputed -> Closed [label="resolved"];
+  Cancelled -> end;
+
+  { rank=same; Matching; Cancelled; }
+  { rank=same; Escalated; Assigned; }
+  { rank=same; Disputed; Closed; }
+  { rank=same; p_in; f_in; }
+  { rank=same; Unpaid; AwaitingRating; }
+  { rank=same; Paid; Rated; }
+}

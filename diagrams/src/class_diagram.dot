@@ -1,0 +1,148 @@
+// SahakarSeva - Class diagram (UML notation drawn with Graphviz)
+digraph ClassDiagram {
+  graph [rankdir=TB, nodesep=0.45, ranksep=0.7, splines=spline, fontname="Liberation Sans", pad=0.3, bgcolor="white"];
+  node  [shape=plain, fontname="Liberation Sans", fontsize=13];
+  edge  [fontname="Liberation Sans", fontsize=12.5, color="#333333", arrowsize=0.9];
+
+  User [label=<
+  <table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="#F3F6FB" color="#1E2A4A">
+   <tr><td bgcolor="#DCE6F2"><i>«abstract»</i><br/><b><i>User</i></b></td></tr>
+   <tr><td align="left" balign="left">- userId : String<br/>- name : String<br/>- phone : String<br/>- language : Language</td></tr>
+   <tr><td align="left" balign="left">+ login(otp : String) : Boolean<br/>+ updateProfile() : void<br/><i>+ getDashboard() : View</i></td></tr>
+  </table>>];
+
+  Customer [label=<
+  <table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="#F3F6FB" color="#1E2A4A">
+   <tr><td bgcolor="#DCE6F2"><b>Customer</b></td></tr>
+   <tr><td align="left" balign="left">- addresses : List&lt;Address&gt;<br/>- isInstitution : Boolean</td></tr>
+   <tr><td align="left" balign="left">+ requestService(type, slot) : Booking<br/>+ cancelBooking(id) : Boolean<br/>+ rateWorker(b : Booking, stars : int) : Review</td></tr>
+  </table>>];
+
+  Worker [label=<
+  <table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="#F3F6FB" color="#1E2A4A">
+   <tr><td bgcolor="#DCE6F2"><b>Worker</b></td></tr>
+   <tr><td align="left" balign="left">- aadhaarVerified : Boolean<br/>- status : VerificationStatus<br/>- isAvailable : Boolean<br/>- location : GeoPoint<br/>- /averageRating : Float</td></tr>
+   <tr><td align="left" balign="left">+ acceptJob(b : Booking) : void<br/>+ declineJob(b : Booking) : void<br/>+ startJob(otp : String) : Boolean<br/>+ completeJob() : Invoice</td></tr>
+  </table>>];
+
+  Admin [label=<
+  <table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="#F3F6FB" color="#1E2A4A">
+   <tr><td bgcolor="#DCE6F2"><b>CooperativeAdmin</b></td></tr>
+   <tr><td align="left" balign="left">- designation : String</td></tr>
+   <tr><td align="left" balign="left">+ verifyWorker(w : Worker) : void<br/>+ assignManually(b : Booking, w : Worker) : void<br/>+ resolveDispute(b : Booking) : void</td></tr>
+  </table>>];
+
+  Society [label=<
+  <table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="#FFF7EC" color="#8A4B08">
+   <tr><td bgcolor="#FCE3C2"><b>LabourCooperative</b></td></tr>
+   <tr><td align="left" balign="left">- societyId : String<br/>- registrationNo : String<br/>- servicePincodes : List&lt;String&gt;</td></tr>
+   <tr><td align="left" balign="left">+ onboard(w : Worker) : void<br/>+ releaseWages(month : int) : void</td></tr>
+  </table>>];
+
+  Federation [label=<
+  <table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="#FFF7EC" color="#8A4B08">
+   <tr><td bgcolor="#FCE3C2"><b>CooperativeFederation</b></td></tr>
+   <tr><td align="left" balign="left">- federationId : String<br/>- state : String</td></tr>
+   <tr><td align="left" balign="left">+ monthlyReport() : Report<br/>+ forecastDemand() : Forecast</td></tr>
+  </table>>];
+
+  ServiceType [label=<
+  <table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="#F3F6FB" color="#1E2A4A">
+   <tr><td bgcolor="#DCE6F2"><b>ServiceType</b></td></tr>
+   <tr><td align="left" balign="left">- category : Category<br/>- baseRatePerHour : Money</td></tr>
+   <tr><td align="left" balign="left">+ estimateFare(hours : float) : Money</td></tr>
+  </table>>];
+
+  Skill [label=<
+  <table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="#F3F6FB" color="#1E2A4A">
+   <tr><td bgcolor="#DCE6F2"><b>Skill</b></td></tr>
+   <tr><td align="left" balign="left">- certificateNo : String<br/>- issuedBy : String<br/>- validTill : Date</td></tr>
+   <tr><td align="left" balign="left">+ isValid() : Boolean</td></tr>
+  </table>>];
+
+  Booking [label=<
+  <table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="#EEF6EF" color="#2E6B3A">
+   <tr><td bgcolor="#D3EBD7"><b>Booking</b></td></tr>
+   <tr><td align="left" balign="left">- bookingId : String<br/>- slot : DateTime<br/>- address : Address<br/>- isEmergency : Boolean<br/>- status : BookingStatus<br/>- otp : String</td></tr>
+   <tr><td align="left" balign="left">+ assign(w : Worker) : void<br/>+ cancel() : Money<br/>+ verifyOtp(code : String) : Boolean<br/>+ close() : void</td></tr>
+  </table>>];
+
+  Invoice [label=<
+  <table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="#F3F6FB" color="#1E2A4A">
+   <tr><td bgcolor="#DCE6F2"><b>Invoice</b></td></tr>
+   <tr><td align="left" balign="left">- labourCharge : Money<br/>- materialCharge : Money<br/>- welfareShare : Money<br/>- /total : Money</td></tr>
+   <tr><td align="left" balign="left">+ generatePdf() : File</td></tr>
+  </table>>];
+
+  Payment [label=<
+  <table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="#F3F6FB" color="#1E2A4A">
+   <tr><td bgcolor="#DCE6F2"><b>Payment</b></td></tr>
+   <tr><td align="left" balign="left">- txnId : String<br/>- mode : PaymentMode<br/>- paidOn : DateTime</td></tr>
+   <tr><td align="left" balign="left">+ pay() : Boolean<br/>+ refund() : Boolean</td></tr>
+  </table>>];
+
+  Review [label=<
+  <table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="#F3F6FB" color="#1E2A4A">
+   <tr><td bgcolor="#DCE6F2"><b>Review</b></td></tr>
+   <tr><td align="left" balign="left">- stars : int {1..5}<br/>- comment : String</td></tr>
+  </table>>];
+
+  Welfare [label=<
+  <table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="#F3F6FB" color="#1E2A4A">
+   <tr><td bgcolor="#DCE6F2"><b>WelfareAccount</b></td></tr>
+   <tr><td align="left" balign="left">- balance : Money<br/>- insurancePolicyNo : String</td></tr>
+   <tr><td align="left" balign="left">+ credit(amt : Money) : void<br/>+ claimInsurance() : Claim</td></tr>
+  </table>>];
+
+  Matcher [label=<
+  <table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="#F4F0FA" color="#5B3D8A">
+   <tr><td bgcolor="#E3DAF2"><b>MatchingDispatcher</b></td></tr>
+   <tr><td align="left" balign="left">- searchRadiusKm : float = 5</td></tr>
+   <tr><td align="left" balign="left">+ findWorkers(t : ServiceType, at : GeoPoint) : List&lt;Worker&gt;<br/>+ escalate(b : Booking) : void</td></tr>
+  </table>>];
+
+  Hub [label=<
+  <table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="#F4F0FA" color="#5B3D8A">
+   <tr><td bgcolor="#E3DAF2"><b>NotificationHub</b></td></tr>
+   <tr><td align="left" balign="left">+ subscribe(s : Subscriber) : void<br/>+ publish(e : BookingEvent) : void</td></tr>
+  </table>>];
+
+  BStatus [label=<
+  <table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FAFAFA" color="#666666">
+   <tr><td bgcolor="#EEEEEE"><i>«enumeration»</i><br/><b>BookingStatus</b></td></tr>
+   <tr><td align="left" balign="left">REQUESTED<br/>ASSIGNED<br/>IN_SERVICE<br/>AWAITING_PAYMENT<br/>CLOSED<br/>CANCELLED<br/>DISPUTED</td></tr>
+  </table>>];
+
+  Category [label=<
+  <table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FAFAFA" color="#666666">
+   <tr><td bgcolor="#EEEEEE"><i>«enumeration»</i><br/><b>Category</b></td></tr>
+   <tr><td align="left" balign="left">ELECTRICIAN<br/>PLUMBER<br/>CARPENTER<br/>PAINTER<br/>DOMESTIC_HELP<br/>CAREGIVER<br/>DRIVER<br/>GARDENER</td></tr>
+  </table>>];
+
+  // ----- generalization (hollow triangle at the superclass)
+  { rank=same; Customer; Worker; Admin; }
+  User -> Customer [dir=back, arrowtail=onormal, arrowsize=1.4];
+  User -> Admin    [dir=back, arrowtail=onormal, arrowsize=1.4];
+  User -> Worker   [dir=back, arrowtail=onormal, arrowsize=1.4];
+  { rank=same; User; Federation; }
+
+  // ----- aggregation / composition
+  Federation -> Society [dir=back, arrowtail=odiamond, arrowsize=1.3, headlabel="1..*", taillabel="1", labeldistance=1.6];
+  Society -> Worker [dir=back, arrowtail=odiamond, arrowsize=1.3, headlabel="10..*", taillabel="1", labeldistance=2.0, label=" members "];
+  Society -> Admin [dir=none, label=" managed by ", headlabel="1..*", taillabel="1", labeldistance=1.6, constraint=false];
+  Worker -> Welfare [dir=back, arrowtail=diamond, arrowsize=1.3, headlabel="1", taillabel="1", labeldistance=1.6];
+  Worker -> Skill [dir=back, arrowtail=diamond, arrowsize=1.3, headlabel="1..*", taillabel="1", labeldistance=1.6, label=" holds "];
+  Booking -> Invoice [dir=back, arrowtail=diamond, arrowsize=1.3, headlabel="0..1", taillabel="1", labeldistance=1.6];
+
+  // ----- associations
+  Customer -> Booking [dir=none, label=" places ", taillabel="1", headlabel="0..*", labeldistance=1.6];
+  Booking -> Worker [dir=forward, arrowhead=vee, label=" served by ", taillabel="0..*", headlabel="0..1", labeldistance=1.6, constraint=false];
+  Booking -> ServiceType [dir=forward, arrowhead=vee, label=" for ", taillabel="0..*", headlabel="1", labeldistance=1.6];
+  Skill -> ServiceType [dir=forward, arrowhead=vee, label=" certifies ", taillabel="0..*", headlabel="1", labeldistance=1.6];
+  Invoice -> Payment [dir=none, taillabel="1", headlabel="1..*", labeldistance=1.6, label=" settled by "];
+  Booking -> Review [dir=none, taillabel="1", headlabel="0..1", labeldistance=1.6];
+  Booking -> Matcher [style=dashed, arrowhead=vee, label=" «requests match» "];
+  Booking -> Hub [style=dashed, arrowhead=vee, label=" «publishes events» "];
+  Booking -> BStatus [style=dashed, arrowhead=vee];
+  ServiceType -> Category [style=dashed, arrowhead=vee];
+}
